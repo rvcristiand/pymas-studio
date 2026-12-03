@@ -43,7 +43,7 @@ const LABELS = {
   "continuous_beam.json": "Viga continua",
   "overhanging_beam.json": "Viga con voladizos",
   "space_frame.json": "Pórtico espacial",
-  "plane_frame.json": "Pórtico plano (pymas)",
+  "plane_frame.json": "Pórtico plano",
   "space_truss.json": "Cercha espacial",
   "space_truss_nodal_load.json": "Cercha espacial con carga nodal",
   "F3_analisis_reparacion.json": "Fase 3 · Análisis y reparación",

@@ -64,7 +64,7 @@ const FALLBACK_SAMPLES: SampleEntry[] = [
   ["continuous_beam.json", "Viga continua", "beam"],
   ["overhanging_beam.json", "Viga con voladizos", "beam"],
   ["space_frame.json", "Pórtico espacial", "space_frame"],
-  ["plane_frame.json", "Pórtico plano (pymas)", "plane_frame", PLANE_FRAME_URL],
+  ["plane_frame.json", "Pórtico plano", "plane_frame", PLANE_FRAME_URL],
   ["space_truss.json", "Cercha espacial", "space_truss"],
   ["space_truss_nodal_load.json", "Cercha espacial con carga nodal", "space_truss"],
   ["F3_analisis_reparacion.json", "Fase 3 · Análisis y reparación", "space_frame"],
