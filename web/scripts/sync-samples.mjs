@@ -27,6 +27,7 @@ const PREFERRED_ORDER = [
   "continuous_beam.json",
   "overhanging_beam.json",
   "space_frame.json",
+  "plane_frame.json",
   "space_truss.json",
   "space_truss_nodal_load.json",
   "F3_analisis_reparacion.json",
@@ -42,11 +43,26 @@ const LABELS = {
   "continuous_beam.json": "Viga continua",
   "overhanging_beam.json": "Viga con voladizos",
   "space_frame.json": "Pórtico espacial",
+  "plane_frame.json": "Pórtico plano",
   "space_truss.json": "Cercha espacial",
   "space_truss_nodal_load.json": "Cercha espacial con carga nodal",
   "F3_analisis_reparacion.json": "Fase 3 · Análisis y reparación",
   "eiffel_tower.json": "Torre Eiffel (cercha espacial)",
 };
+
+/**
+ * Ejemplos que no se copian: el visor los descarga directamente del
+ * repositorio de pymas. Si en `fixtures/` existe un archivo con el mismo
+ * nombre, gana la copia local.
+ */
+const PYMAS_RAW = "https://raw.githubusercontent.com/rvcristiand/pymas/main";
+const REMOTE_SAMPLES = [
+  {
+    file: "plane_frame.json",
+    url: `${PYMAS_RAW}/examples/04_plane_frame/plane_frame.json`,
+    type: "plane_frame",
+  },
+];
 
 function orderIndex(file) {
   const i = PREFERRED_ORDER.indexOf(file);
@@ -57,6 +73,38 @@ function entityCount(value) {
   if (Array.isArray(value)) return value.length;
   if (value && typeof value === "object") return Object.keys(value).length;
   return 0;
+}
+
+function sampleInfo(file, raw, rawText) {
+  return {
+    file,
+    label: LABELS[file] ?? file.replace(/\.json$/i, "").replace(/[_-]+/g, " "),
+    name: file.replace(/\.json$/i, ""),
+    type: normalizeType(raw),
+    nodes: entityCount(raw?.joints ?? raw?.nodes),
+    frames: entityCount(raw?.frames),
+    supports: entityCount(raw?.supports),
+    patterns: entityCount(raw?.load_patterns),
+    combinations: entityCount(raw?.load_combinations),
+    sizeBytes: Buffer.byteLength(rawText, "utf8"),
+  };
+}
+
+/**
+ * Descarga un ejemplo remoto solo para leer sus conteos. Es opcional: sin red
+ * el ejemplo sigue en el manifiesto (con conteos en cero) y el visor lo
+ * descarga al abrirlo.
+ */
+async function remoteSample({ file, url, type }) {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const rawText = await response.text();
+    return { ...sampleInfo(file, JSON.parse(rawText), rawText), url };
+  } catch (error) {
+    console.warn(`[samples] Aviso: no se pudo leer ${url} (${String(error)}).`);
+    return { ...sampleInfo(file, { type }, ""), url };
+  }
 }
 
 function normalizeType(raw) {
@@ -93,19 +141,12 @@ async function main() {
     }
 
     await copyFile(source, path.join(samplesDir, file));
-    samples.push({
-      file,
-      label: LABELS[file] ?? file.replace(/\.json$/i, "").replace(/[_-]+/g, " "),
-      name: file.replace(/\.json$/i, ""),
-      type: normalizeType(raw),
-      nodes: entityCount(raw?.joints ?? raw?.nodes),
-      frames: entityCount(raw?.frames),
-      supports: entityCount(raw?.supports),
-      patterns: entityCount(raw?.load_patterns),
-      combinations: entityCount(raw?.load_combinations),
-      sizeBytes: Buffer.byteLength(rawText, "utf8"),
-    });
+    samples.push(sampleInfo(file, raw, rawText));
   }
+
+  const remote = REMOTE_SAMPLES.filter((entry) => !files.includes(entry.file));
+  samples.push(...(await Promise.all(remote.map(remoteSample))));
+  samples.sort((a, b) => orderIndex(a.file) - orderIndex(b.file));
 
   const manifest = {
     generatedAt: new Date().toISOString(),

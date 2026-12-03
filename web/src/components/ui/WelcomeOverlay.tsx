@@ -6,6 +6,8 @@ const TYPE_LABELS: Record<string, string> = {
   beam: "Viga",
   bar: "Barra",
   space_frame: "Pórtico",
+  plane_frame: "Pórtico plano",
+  plane_truss: "Cercha plana",
   space_truss: "Cercha",
 };
 

@@ -76,7 +76,9 @@ http://127.0.0.1:5173/?model=eiffel_tower.json&up=z&pattern=wind&proj=ortho&labe
 
 `vite.config.ts` usa `base: "./"`, por lo que el contenido de `web/dist/` es
 portable a cualquier subruta. No hay backend ni recursos externos: modelos,
-muestras y assets se sirven desde el mismo sitio estático.
+muestras y assets se sirven desde el mismo sitio estático, salvo los ejemplos
+remotos (`REMOTE_SAMPLES` en `scripts/sync-samples.mjs`, como el pórtico plano),
+que el visor descarga directamente del repositorio de pymas.
 
 El workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)
 compila `web/`, ejecuta las pruebas y publica `web/dist/` en GitHub Pages al

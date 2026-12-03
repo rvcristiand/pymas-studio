@@ -47,6 +47,14 @@ export type ProjectionMode = "perspective" | "orthographic";
 export type ResultMode = "pattern" | "combination" | "env_max" | "env_min";
 export type CompareView = "overlay" | "split";
 
+const PLANE_FRAME_URL =
+  "https://raw.githubusercontent.com/rvcristiand/pymas/main/examples/04_plane_frame/plane_frame.json";
+
+/** URL desde la que se descarga un ejemplo: la remota si la tiene, si no la local. */
+export function sampleUrl(entry: Pick<SampleEntry, "file" | "url">): string {
+  return entry.url ?? assetUrl(`samples/${entry.file}`);
+}
+
 const FALLBACK_SAMPLES: SampleEntry[] = [
   ["simple_beam.json", "Viga simplemente apoyada", "beam"],
   ["simple_bar.json", "Barra axial", "bar"],
@@ -56,12 +64,14 @@ const FALLBACK_SAMPLES: SampleEntry[] = [
   ["continuous_beam.json", "Viga continua", "beam"],
   ["overhanging_beam.json", "Viga con voladizos", "beam"],
   ["space_frame.json", "Pórtico espacial", "space_frame"],
+  ["plane_frame.json", "Pórtico plano", "plane_frame", PLANE_FRAME_URL],
   ["space_truss.json", "Cercha espacial", "space_truss"],
   ["space_truss_nodal_load.json", "Cercha espacial con carga nodal", "space_truss"],
   ["F3_analisis_reparacion.json", "Fase 3 · Análisis y reparación", "space_frame"],
   ["eiffel_tower.json", "Torre Eiffel (cercha espacial)", "space_truss"],
-].map(([file, label, type]) => ({
+].map(([file, label, type, url]) => ({
   file: file ?? "modelo.json",
+  ...(url ? { url } : {}),
   label: label ?? file ?? "Modelo",
   name: (file ?? "modelo").replace(/\.json$/i, ""),
   type: type ?? "space_frame",
@@ -111,8 +121,9 @@ function withVisibility(
   return patch;
 }
 
+/** Vista inicial: los modelos planos de pymas (en XY) abren en la vista XY. */
 export function defaultView(model: PymasModel, upAxis: UpAxis): ViewPreset {
-  return /beam|bar/i.test(model.meta.type) ? presetForPlane("X", "Y", upAxis) : "iso";
+  return /beam|bar|plane/i.test(model.meta.type) ? presetForPlane("X", "Y", upAxis) : "iso";
 }
 
 export const UP_AXIS_STORAGE_KEY = "pymas-studio-up-axis";
@@ -745,16 +756,12 @@ export const useModelStore = create<ModelStore>((set, get) => {
       set({ loadingModel: true, error: null, sourceFile: entry.file });
       await tick();
       try {
-        const response = await fetch(assetUrl(`samples/${entry.file}`), {
-          cache: "no-cache",
-        });
+        const url = sampleUrl(entry);
+        const response = await fetch(url, { cache: "no-cache" });
         if (!response.ok) {
           throw new Error(`No se pudo cargar el ejemplo (HTTP ${response.status}).`);
         }
-        assertJsonResponse(
-          response.headers.get("content-type"),
-          assetUrl(`samples/${entry.file}`),
-        );
+        assertJsonResponse(response.headers.get("content-type"), url);
         const text = await response.text();
         const parsed = parsePymasJson(text, entry.label);
         applyParsedModel(parsed, entry.label, entry.file);
@@ -816,7 +823,7 @@ export const useModelStore = create<ModelStore>((set, get) => {
       set({ compareLoading: true, compareError: null });
       await tick();
       try {
-        const url = assetUrl(`samples/${entry.file}`);
+        const url = sampleUrl(entry);
         const response = await fetch(url, { cache: "no-cache" });
         if (!response.ok) {
           throw new Error(
