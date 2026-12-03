@@ -320,6 +320,8 @@ export interface EnvelopeResult {
 
 export interface SampleEntry {
   file: string;
+  /** URL absoluta de un ejemplo remoto; sin ella se lee de `samples/<file>`. */
+  url?: string;
   label: string;
   name: string;
   type: string;

@@ -18,6 +18,8 @@ const MODEL_TYPE_LABELS: Record<string, string> = {
   beam: "Viga",
   bar: "Barra axial",
   space_frame: "Pórtico espacial",
+  plane_frame: "Pórtico plano",
+  plane_truss: "Cercha plana",
   space_truss: "Cercha espacial",
 };
 
