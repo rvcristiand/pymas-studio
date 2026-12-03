@@ -615,7 +615,8 @@ export const useModelStore = create<ModelStore>((set, get) => {
         compareResultError: null,
         compareComparison: null,
         comparePanelOpen: false,
-        fitToken: state.fitToken + 1,
+        // Solo viewToken: un modelo nuevo se encuadra con la dirección de su
+        // vista inicial; fitToken conservaría la orientación del anterior.
         viewToken: state.viewToken + 1,
         loadingModel: false,
         error: null,
